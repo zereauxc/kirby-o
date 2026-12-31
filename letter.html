@@ -67,6 +67,9 @@ button:focus-visible{outline:3px solid #6b1d45;outline-offset:4px}
 @keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes roll{from{top:0}}
 #bow{position:absolute;top:-34px;right:-14px;width:92px;transform:rotate(14deg);filter:drop-shadow(0 4px 3px #6b1d4555);z-index:3}
+#lock{display:block;font-size:120px}
+.key{position:absolute;translate:-50% -50%;font-size:44px}.key:disabled{opacity:.25}
+#gotcha{position:absolute;bottom:18%;left:0;right:0;font:400 46px 'Cherry Bomb One',cursive;color:#f0529a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -92,7 +95,57 @@ const reveals = ['J','A','N','A','E','♡'];
 const $ = id => document.getElementById(id);
 const stage = $('stage'), hint = $('hint');
 
+const OPENS = Date.parse('2027-01-01T00:00:00-05:00'); // midnight, Nassau
+function lockScreen(){
+  const keys = ['🗝️','🔑','🗝️','🔑','🗝️','🔑'];
+  const teases = ['Nope!','Not that one 😝','So close… not really','Wrong key, Kirby','Nice try!','Still no 💅'];
+  stage.innerHTML = '<span id="lock">🔒</span>' + keys.map((k,i) => {
+    const a = i / keys.length * 6.283 - 1.571;
+    return `<button class="key" aria-label="Try key ${i+1}" style="left:${50+Math.cos(a)*38}%;top:${50+Math.sin(a)*34}%">${k}</button>`;
+  }).join('');
+  hint.textContent = 'Opens January 1st. Or try a key…';
+  let tried = 0, busy = false;
+  stage.querySelectorAll('.key').forEach(key => key.onclick = async () => {
+    if (busy || key.disabled) return;
+    busy = true;
+    const lock = $('lock');
+    const dx = stage.clientWidth/2 - key.offsetLeft, dy = stage.clientHeight/2 - key.offsetTop;
+    await key.animate([{},{translate:`${dx}px ${dy}px`,rotate:'90deg'}], {duration:500,easing:'ease-in'}).finished;
+    lock.animate([{rotate:'-12deg'},{rotate:'12deg'},{rotate:'-8deg'},{rotate:'0deg'}], {duration:400});
+    hint.textContent = teases[tried++];
+    key.disabled = true;
+    await wait(500);
+    busy = false;
+    if (tried === keys.length && lock.isConnected) gotcha();
+  });
+}
+// last key: the lock "opens"... onto another lock
+async function gotcha(){
+  const lock = $('lock');
+  // building shake before it "opens"
+  hint.textContent = 'Uh oh…';
+  const shake = Array.from({length:25}, (_,i) => ({rotate:(i % 2 ? 1 : -1) * i * .9 + 'deg', scale: 1 + i * .012}));
+  await lock.animate([...shake, {rotate:'0deg',scale:1}], {duration:1600,easing:'ease-in'}).finished;
+  if (!lock.isConnected) return;
+  lock.textContent = '🔓';
+  sparkle();
+  hint.textContent = 'Wait… it opened?!';
+  await wait(1300);
+  if (!lock.isConnected) return;
+  lock.textContent = '🔒';
+  lock.style.fontSize = '60px';
+  lock.animate([{scale:'2.5'},{scale:'1'}], {duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'});
+  stage.querySelectorAll('.key').forEach(k => k.remove());
+  stage.insertAdjacentHTML('beforeend', '<b id="gotcha">GOTCHA! 😜</b>');
+  hint.textContent = 'Come back January 1st';
+}
 function start(){
+  // add ?peek to the address to test before the date
+  if (Date.now() < OPENS && !location.search.includes('peek')){
+    lockScreen();
+    const t = setInterval(() => { if (Date.now() >= OPENS){ clearInterval(t); start(); } }, 1000);
+    return;
+  }
   $('name').innerHTML = '';
   $('again').style.display = 'none';
   showBox(0);
