@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kirby’s Mochi Pop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff8fc0;--deep:#b8326e;--blush:#ffe3ef;--cream:#fff9fb;--mint:#8fd8b5}
+*{box-sizing:border-box;margin:0}
+body{font:500 15px/1.45 "M PLUS Rounded 1c",sans-serif;color:var(--deep);background:radial-gradient(#fff 3px,transparent 4px) 0 0/28px 28px,#ffc4dd;min-height:100vh;padding:12px}
+.shell{max-width:420px;margin:auto;background:var(--pink);border-radius:36px 36px 80px 36px;padding:16px 14px 26px;box-shadow:0 10px 0 var(--deep)}
+h1,h2{font-family:"Cherry Bomb One",cursive;font-weight:400;text-align:center}
+h1{color:#fff;font-size:28px;text-shadow:0 3px 0 var(--deep);margin-bottom:10px}
+h2{font-size:23px}
+.screen{background:var(--cream);border:8px solid var(--deep);border-radius:22px;min-height:470px;padding:14px;text-align:center}
+button,.btn{font:800 15px "M PLUS Rounded 1c",sans-serif;color:var(--deep);background:var(--blush);border:3px solid var(--deep);border-radius:18px;padding:9px 13px;cursor:pointer;box-shadow:0 4px 0 var(--deep);margin:5px}
+button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:3px dashed var(--mint)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr}
+.grid button{font-size:12px;margin:5px 4px}.grid span{display:block;font-size:30px}
+.pet{width:150px;cursor:pointer;animation:bob 2s ease-in-out infinite;transition:translate 1s}
+@keyframes bob{50%{transform:scale(1.04,.95)}}
+.big{font-size:70px;margin:10px}
+p{margin:8px 0}
+input[type=text]{font:inherit;padding:10px;border:3px solid var(--pink);border-radius:14px;width:80%;text-align:center}
+canvas{width:100%;border-radius:14px;background:var(--blush);touch-action:manipulation}
+.controls{display:flex;justify-content:space-between;margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main class="shell">
+<h1>Kirby’s Mochi Pop</h1>
+<div class="screen" id="s" aria-live="polite"></div>
+<div class="controls"><button onclick="home()">Home</button><button id="m" onclick="music()">Music on</button></div>
+</main>
+<script>
+// ===== EDIT THESE =====
+const NOTES=["Just because: you’re really cool.","Reminder that you make things cuter by being there.","Coupon: one sweet treat on me.","You’re my favorite shade of pink.","Go drink some water, Kirby.","Coupon: pick the next hangout.","Coupon: tell me all about Jungkook. I’ll actually listen.","Coupon: game session, you pick the game.","Borahae, Kirby 💜"];
+const MENU=[["🍓","Strawberry parfait","Sweet, like you. No notes."],["🧋","Pink milk tea","For the days you need a little boost."],["🍰","Shortcake","You’re the strawberry on top of my week."],["🍡","Dango trio","Three things I like: your laugh, your style, your energy."],["💜","Golden latte","A purple-heart special for a Jungkook fan."]];
+// ======================
+const STICK=["🎀","🍓","🌸","🧸","🐰","💖","🍒","⭐","🦢","🍥","👑","🌷","💜","🎮","🐇"];
+const $=id=>document.getElementById(id),s=$("s"),pick=a=>a[Math.random()*a.length|0];
+let got=[];try{got=JSON.parse(localStorage.mochi||"[]")}catch(e){}
+const save=()=>{try{localStorage.mochi=JSON.stringify(got)}catch(e){}};
+
+// Original mascot: strawberry mochi with a bow
+const MOCHI=`<svg class="pet" viewBox="0 0 160 140" role="img" aria-label="Strawberry mochi" onclick="poke(this)">
+<path d="M55 40Q80 0 105 40Z" fill="#f4476b"/><path d="M80 14l-16-6 9 14M80 14l16-6-9 14" fill="#5fbf8a"/>
+<path d="M12 112C12 60 42 34 80 34s68 26 68 78c0 30-136 30-136 0Z" fill="#ffd3e4" stroke="#b8326e" stroke-width="4"/>
+<path d="M52 85q7-10 14 0M94 85q7-10 14 0M71 96q4 6 9 0q5 6 9 0" fill="none" stroke="#b8326e" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="43" cy="101" rx="11" ry="6" fill="#ff8fc0"/><ellipse cx="117" cy="101" rx="11" ry="6" fill="#ff8fc0"/>
+<path d="M116 48L92 32v32ZM116 48l24-16v32Z" fill="#ff5c9e" stroke="#b8326e" stroke-width="4" stroke-linejoin="round"/><circle cx="116" cy="48" r="8" fill="#ff8fc0" stroke="#b8326e" stroke-width="4"/></svg>`;
+function poke(el){el.style.translate=(Math.random()*60-30)+"px "+(-Math.random()*20)+"px";squish()}
+
+function home(){s.innerHTML=`<h2>Hi Kirby!</h2>${MOCHI}<p>Tap the mochi, then pick something.</p><div class="grid">
+${[["🔮","Gacha","gacha"],["📔","Stickers","book"],["🍰","Café","cafe"],["🪄","Magic","magic"],["📸","Booth","booth"],["🎮","Game","game"],["💌","Note","note"]].map(a=>`<button onclick="${a[2]}()"><span>${a[0]}</span>${a[1]}</button>`).join("")}</div>`}
+
+let day={d:"",n:0};try{day=JSON.parse(localStorage.mochiDay||"null")||day}catch(e){}
+function turns(){const d=new Date().toDateString();if(day.d!=d)day={d:d,n:0};return 5-day.n}
+function gacha(){s.innerHTML=`<h2>Mochi gacha</h2><div class="big" id="cap">🔮</div><p id="out">Turn the knob for a capsule.</p><button onclick="turn(this)" ${turns()>0?"":"disabled"}>Turn the knob</button><p id="left">${turns()>0?turns()+" capsules left today":"All out for today. Come back tomorrow!"}</p>`}
+function turn(b){if(turns()<1)return;day.n++;try{localStorage.mochiDay=JSON.stringify(day)}catch(e){}b.disabled=true;$("cap").textContent="🌀";beep(440);setTimeout(()=>{if(!$("cap"))return;
+const pool=STICK.filter(x=>x!="🐇"),left=pool.filter(x=>!got.includes(x)),st=pick(left.length?left:pool);if(left.length){got.push(st);save()}
+$("cap").textContent=st;$("out").textContent=pick(NOTES);b.disabled=turns()<1;$("left").textContent=turns()>0?turns()+" capsules left today":"All out for today. Come back tomorrow!";sparkle()},700)}
+
+function book(){s.innerHTML=`<h2>Sticker book</h2><p>${got.length} of ${STICK.length} collected</p><div class="grid">${STICK.map(x=>`<div class="big" style="font-size:44px">${got.includes(x)?x:"❔"}</div>`).join("")}</div>${got.length==STICK.length?"<p>Full book! Screenshot this and send it to me. You just won a sweet date of your choice this March, for your birthday 🍓</p>":""}`}
+
+function cafe(){s.innerHTML=`<h2>Mochi café</h2><p>What can I get you?</p>${MENU.map((m,i)=>`<button style="width:100%;margin:6px 0" onclick="serve(${i})">${m[0]} ${m[1]}</button>`).join("")}`}
+function serve(i){const m=MENU[i];s.innerHTML=`<h2>Order up!</h2><div class="big">${m[0]}</div><p>${m[2]}</p><button onclick="cafe()">Order again</button>`}
+
+function magic(){s.innerHTML=`<h2>Magical girl time</h2><div class="big">🪄</div><p><input type="text" id="nm" value="Kirby" aria-label="Your name" maxlength="20"></p><button onclick="transform()">Transform</button>`}
+function transform(){const n=$("nm").value.replace(/[<>&]/g,"")||"Kirby";s.innerHTML=`<div class="big" style="margin-top:150px">✨💖✨</div>`;sparkle();setTimeout(sparkle,500);
+setTimeout(()=>{s.innerHTML=`<h2>${pick(["Sugar","Ribbon","Starlight","Peach"])} Guardian ${n}</h2><div class="big">👸🎀</div><p>Power: ${pick(["instant mood lift","unstoppable cuteness","strawberry shield","sparkle beam"])}</p><p>Weakness: ${pick(["anything pink on sale","tiny plushies","sweet drinks"])}</p><button onclick="magic()">Transform again</button>`},1200)}
+
+let cv,cx,stamp="🎀";
+function booth(){s.innerHTML=`<h2>Photo booth</h2><label class="btn">Add a selfie<input type="file" accept="image/*" hidden onchange="load(this)"></label><canvas id="c" width="600" height="750"></canvas><div>${STICK.slice(0,6).map(x=>`<button onclick="stamp='${x}'">${x}</button>`).join("")}</div><p>Pick a sticker, then tap the photo.</p><button onclick="dl()">Save photo</button>`;
+cv=$("c");cx=cv.getContext("2d");frame();cv.onclick=e=>{const r=cv.getBoundingClientRect();cx.font="80px serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(stamp,(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*750/r.height)}}
+function frame(){cx.strokeStyle="#ff8fc0";cx.lineWidth=36;cx.strokeRect(0,0,600,750)}
+function load(i){if(!i.files[0])return;const im=new Image();im.onload=()=>{const k=Math.max(600/im.width,750/im.height),w=im.width*k,h=im.height*k;cx.drawImage(im,(600-w)/2,(750-h)/2,w,h);frame();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(i.files[0])}
+function dl(){const a=document.createElement("a");a.download="kirby-booth.png";a.href=cv.toDataURL();a.click()}
+
+function note(){s.innerHTML=`<h2>For you</h2>${MOCHI}<p>Hey Kirby,</p><p>No birthday, no holiday. I just wanted to make you something cute, because you deserve a little something for no reason at all.</p><p>Hiram</p>`}
+
+let run;
+function game(){clearInterval(run);s.innerHTML=`<h2>Heart catch</h2><p>Tap the purple hearts. Get 15 to win the secret bunny sticker.</p><button onclick="play()">Start game</button>`}
+function play(){clearInterval(run);let n=0,t=40;s.innerHTML=`<p id="sc">Hearts: 0</p><div id="f" style="position:relative;height:390px;overflow:hidden"></div>`;const f=$("f");
+run=setInterval(()=>{if(!f.isConnected)return clearInterval(run);
+if(t-->0){const b=document.createElement("button");b.textContent="💜";b.setAttribute("aria-label","Catch heart");b.style.cssText="position:absolute;margin:0;font-size:24px;top:0;left:"+Math.random()*80+"%";b.onpointerdown=b.onclick=()=>{if(!b.isConnected)return;b.remove();n++;$("sc").textContent="Hearts: "+n;beep(988)};f.append(b);
+b.animate([{top:"0px"},{top:"390px"}],2200).onfinish=()=>b.remove()}
+else if(t<-4){clearInterval(run);const win=n>=15;if(win&&!got.includes("🐇")){got.push("🐇");save()}if(win)jingle();
+s.innerHTML=`<h2>${win?"You win!":"So close!"}</h2><div class="big">${win?"🐇":"💜"}</div><p>You caught ${n} hearts.${win?" The secret bunny is in your sticker book.":""}</p><button onclick="play()">Play again</button>`}},500)}
+let ac,tune;
+// squish: pitch bends down then springs back
+function squish(){tone(520,0,.12,170,"sine");tone(170,.11,.16,430,"sine")}
+function sparkle(){[1319,1760,2093,2637,2093,3136].forEach((f,i)=>tone(f,i*.07,.25,f,"sine"))}
+function jingle(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,i==5?.6:.18,f,"triangle"))}
+function tone(f,d,len,to,type){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}}
+function beep(f){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+// home screen music: starts on her first tap (browsers block autoplay)
+let want=true,step=0;
+const TUNE=[659,784,1047,784,880,784,659,0,698,880,1047,880,784,659,587,0];
+function start(){if(tune||!want)return;tune=setInterval(()=>{const f=TUNE[step++%16];if(f&&s.textContent.includes("Hi Kirby!")&&!document.hidden)tone(f,0,.4,f,"sine")},320)}
+function music(){want=!want;if(!want){clearInterval(tune);tune=0}$("m").textContent=want?"Music on":"Music off"}
+document.addEventListener("click",start);
+home();
+</script></body></html>
