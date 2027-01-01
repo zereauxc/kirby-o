@@ -11,7 +11,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
 h1{font:400 30px/1.2 'Cherry Bomb One',cursive}
 #name{display:flex;gap:6px;min-height:42px}
 #name span{box-shadow:0 5px 0 #e8669c;width:36px;height:42px;border-radius:10px;background:#fff;border:2px dashed #e8669c;font:26px/38px 'Cherry Bomb One',cursive}
-#stage{position:relative;width:min(92vw,380px);height:min(64vh,500px);display:flex;align-items:center;justify-content:center;perspective:900px}
+#stage{position:relative;width:min(92vw,380px);height:min(54vh,500px);display:flex;align-items:center;justify-content:center;perspective:900px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid #6b1d45;outline-offset:4px}
 .scene{width:var(--s);height:calc(var(--s)*.75);position:relative;transform-style:preserve-3d;cursor:pointer;touch-action:none;animation:pop .5s;transform:rotateX(-28deg) rotateY(var(--r,-32deg))}
@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #6b1d45;outline-offset:4px}
 .ux{animation:ux .7s}
 @keyframes ux{from{transform:rotateY(-90deg)}}
 #letter{position:relative;z-index:1;width:100%;height:100%;overflow:auto;padding:48px 24px 30px;white-space:pre-wrap;text-align:left;font-weight:400;font-size:22px}
-#hint{min-height:31px}
+#hint{min-height:93px;max-width:360px;white-space:pre-line;font-size:21px;line-height:1.3}
 #again{display:none;background:#f0529a;color:#fff;border-radius:30px;padding:8px 24px}
 .ink{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;font-family:'Cherry Bomb One',cursive;color:#f0529a;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flap .ink{inset:0;transform:translateZ(1px)}
@@ -81,12 +81,19 @@ button:focus-visible{outline:3px solid #6b1d45;outline-offset:4px}
 <button id="again">Wrap it up again</button>
 <script>
 // ✏️ WRITE YOUR LETTER BETWEEN THE BACKTICKS
-const LETTER = `Dear Janae,
+const LETTER = `Just because it's you and I wanted to make you something.
 
-Your letter goes here.
+All the pink and cute in the world still has to compete with you, Kirby.
 
-Love,
-Hiram`;
+Never a bad time for a game, some Jungkook, or both.
+
+And in case nobody's said it lately, I'm glad you're my friend.
+
+Every box you opened was leading here.
+
+Now go fill that sticker book. There's a sweet date waiting in March.
+
+From, Hiram`;
 
 const boxes = [[250,'#f0529a'],[205,'#b98ae8'],[165,'#ff8fab'],[130,'#7cc6e8'],[100,'#ff6f91']];
 // paper size (% of stage) after 0 to 7 unfolds
@@ -254,7 +261,7 @@ function showPaper(){
       el.style.transform = `translate(${tx - x - pw/2}px,${ty - y - ph/2}px) translateZ(2px)`;
     });
     await wait(2500);
-    hint.textContent = 'Tap once more…';
+    hint.textContent += '\nTap once more…';
   };
   draw();
   hint.textContent = 'A folded note! Tap to unfold';
@@ -269,7 +276,8 @@ function showPaper(){
     if (n === 7) return openLetter();
     draw();
     if (n < 6) $('name').insertAdjacentHTML('beforeend', `<span>${reveals[n-1]}</span>`);
-    hint.textContent = n < 6 ? 'Keep unfolding' : '';
+    // one paragraph of the letter per unfold, so each line matches its letter
+    hint.textContent = LETTER.split(/\n\s*\n/)[n-1] || '';
     await wait(700);
     if (n === 6) await arrange();
     busy = false;
